@@ -3,7 +3,7 @@
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:50px}.hero-art{height:270px;max-width:360px}.section-heading{align-items:flex-start;flex-direction:column}.materials-grid{grid-template-columns:repeat(2,1fr)}.filter-row{width:100%}.filter-row select{flex:1;min-width:0}.quick-stats{gap:22px}.quick-stats div{flex-direction:column;gap:0}.steps{grid-template-columns:1fr}.topbar nav{display:none}}
 @media(max-width:520px){.topbar{height:68px}.brand{font-size:12px}.brand-mark{width:37px;height:37px}.topbar .btn{padding:10px 12px;font-size:11px}.hero{gap:25px}.hero-actions{flex-wrap:wrap}.hero-art{height:235px}.section{padding-top:52px;padding-bottom:52px}.materials-grid{grid-template-columns:1fr}.filter-row{flex-direction:column}.quick-stats{justify-content:space-around}.quick-stats strong{font-size:23px}.quick-stats span{font-size:10px;text-align:center}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}footer{flex-direction:column;align-items:flex-start}}
 
-/* Penyesuaian area pengelolaan publik tanpa login */
+/* Penyesuaian area tambah materi publik tanpa login */
 .teacher-panel { display:block; }
 .teacher-panel .section-heading p { max-width:650px; line-height:1.7; }
 

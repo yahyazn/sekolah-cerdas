@@ -4,7 +4,7 @@ Portal pembelajaran digital kelas 1–6. Frontend statis di Vercel, backend Goog
 
 ## Perubahan utama
 - Login Google, token ID, dashboard per-guru, dan logout dihapus.
-- Semua pengunjung dapat melihat materi publik, menambah materi, dan menghapus materi.
+- Semua pengunjung dapat melihat materi publik dan menambah materi.
 - Dua mode materi:
   - **File** — diunggah ke Google Drive sekolah (maks. **3 MB**).
   - **Tautan** — untuk video (YouTube), game (Scratch, Canva, platform edukasi lain), atau link apa pun.
@@ -13,7 +13,7 @@ Portal pembelajaran digital kelas 1–6. Frontend statis di Vercel, backend Goog
 - Batas unggah global default: 30 materi per hari (zona waktu Asia/Jakarta). Ubah Script Property `DAILY_UPLOAD_LIMIT` untuk menyesuaikan.
 
 ## Peringatan penting
-Pilihan tanpa login berarti endpoint tambah dan hapus bersifat publik. Siapa pun yang mengetahui alamat website/API dapat menambah dan menghapus materi. Gunakan `API_SECRET` (lihat di bawah) agar `/exec` tidak bisa dipanggil langsung tanpa kunci, dan gunakan hanya untuk materi nonrahasia. Cadangkan Google Drive dan Spreadsheet secara rutin.
+Pilihan tanpa login berarti endpoint tambah bersifat publik. Siapa pun yang mengetahui alamat website/API dapat menambah materi. Gunakan `API_SECRET` (lihat di bawah) agar `/exec` tidak bisa dipanggil langsung tanpa kunci, dan gunakan hanya untuk materi nonrahasia. Cadangkan Google Drive dan Spreadsheet secara rutin.
 
 ## Arsitektur
 ```
@@ -65,5 +65,5 @@ Materi tautan dibuka di tab baru (`rel="noopener noreferrer"`).
 - Maksimum ukuran file **3 MB** (batas body request Vercel Functions ~4,5 MB; base64 menambah ~33%).
 - Link (video/game) tidak terkena batas ukuran file — inilah jalur yang disarankan untuk game/video.
 - Ekstensi file yang diizinkan: PDF, DOCX, PPTX, JPG, JPEG, PNG.
-- Materi yang dicentang "Publikasikan" akan diatur menjadi Anyone with the link: Viewer.
-- Materi draft tidak muncul di perpustakaan publik, tetapi tetap terlihat di tabel pengelolaan.
+- Setiap materi yang disimpan **langsung dipublikasikan** (tidak ada draft/pilihan "Publikasikan"). File diatur menjadi Anyone with the link: Viewer bila diizinkan; jika tidak, akses publik mengikuti folder Drive sekolah.
+- Halaman publik hanya menampilkan Perpustakaan Digital (materi tersimpan); tidak ada tabel pengelolaan atau tombol hapus.

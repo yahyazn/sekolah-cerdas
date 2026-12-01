@@ -1,7 +1,7 @@
 /**
  * SEKOLAH CERDAS — Apps Script backend tanpa login (file + tautan).
  *
- * Semua pengunjung dapat melihat, mengunggah, dan menghapus materi.
+ * Semua pengunjung dapat melihat dan menambah materi.
  * Deploy sebagai Web App: Execute as ME, Who has access ANYONE.
  *
  * Script Properties yang diperlukan:
@@ -10,8 +10,8 @@
  *   ALLOWED_ORIGINS = https://project.vercel.app,https://domain-sekolah.sch.id (opsional)
  *   API_SECRET = string rahasia yang sama dengan GAS_API_SECRET di Vercel (disarankan)
  *
- * PERINGATAN: endpoint upload dan delete bersifat publik. Siapa pun yang mengetahui
- * alamat website/API dapat mengunggah file dan menghapus materi. Jangan gunakan
+ * PERINGATAN: endpoint upload bersifat publik. Siapa pun yang mengetahui
+ * alamat website/API dapat mengunggah materi. Jangan gunakan
  * untuk dokumen rahasia atau data pribadi. Cadangkan Drive dan Spreadsheet rutin.
  */
 const APP = {
@@ -49,9 +49,7 @@ function doPost(e) {
     validateOrigin_(String(payload.origin || ""));
     let result;
     if (action === "publicList") result = {items:listPublic_()};
-    else if (action === "manageList") result = {items:listAllForManagement_()};
     else if (action === "upload") result = uploadMaterial_(payload);
-    else if (action === "delete") result = deleteMaterial_(String(payload.id || ""));
     else throw new Error("Aksi tidak dikenal.");
     return respond_({ok:true,data:result,requestId:requestId}, wantJson);
   } catch (err) {
@@ -116,7 +114,7 @@ function uploadLink_(p, m) {
   const thumbnailUrl = m.kind === "Game" ? optionalLink_(p.thumbnailUrl) : "";
   enforceDailyUploadLimit_();
   const id = Utilities.getUuid();
-  const published = Boolean(p.published);
+  const published = true;
   materialSheet_().appendRow([id,m.title,m.grade,m.subject,m.kind,m.description,"","",0,"",link,"public","Pengunjung",published,new Date(),new Date(),"link",thumbnailUrl]);
   return {id:id,title:m.title,url:link,published:published,sourceType:"link"};
 }
@@ -139,14 +137,17 @@ function uploadFile_(p, m) {
   const folder=DriveApp.getFolderById(requiredProp_("DRIVE_FOLDER_ID"));
   const file=folder.createFile(blob);
   const id=Utilities.getUuid();
-  const published=Boolean(p.published);
+  const published = true;
+  // Folder sekolah sudah dibagikan publik. setSharing per-file bersifat opsional;
+  // jika ditolak (scope/kebijakan), JANGAN gagalkan upload — file tetap tersimpan.
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (shareErr) { /* abaikan: akses publik diperoleh dari folder */ }
   try {
-    if (published) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     // Owner fields are retained for compatibility with the existing MATERIALS sheet.
     materialSheet_().appendRow([id,m.title,m.grade,m.subject,m.kind,m.description,fileName,mime,size,file.getId(),file.getUrl(),"public","Pengunjung",published,new Date(),new Date(),"file",""]);
   } catch(err) {
     file.setTrashed(true);
-    throw new Error("Penyimpanan/publikasi gagal; file dibatalkan. Periksa izin berbagi Drive sekolah. "+err.message);
+    throw new Error("Penyimpanan metadata gagal; file dibatalkan. "+err.message);
   }
   return {id:id,title:m.title,url:file.getUrl(),published:published,sourceType:"file"};
 }
@@ -171,34 +172,6 @@ function enforceDailyUploadLimit_() {
 
 function listPublic_() {
   return readMaterials_().filter(x=>x.published===true).map(publicMaterial_);
-}
-function listAllForManagement_() {
-  return readMaterials_().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(x=>({
-    id:x.id,title:x.title,grade:x.grade,subject:x.subject,kind:x.kind,description:x.description,
-    size:x.size,published:x.published,createdAt:x.createdAt,sourceType:x.sourceType
-  }));
-}
-function deleteMaterial_(id) {
-  if (!id) throw new Error("ID materi tidak ditemukan.");
-  const lock=LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const sh=sheet_("MATERIALS"),values=sh.getDataRange().getValues();
-    if (values.length<2) throw new Error("Materi tidak ditemukan.");
-    const ix=headerIndex_(values[0]);
-    for(let i=1;i<values.length;i++){
-      const row=values[i];
-      if(String(row[ix.id])===id){
-        const fileId=String(row[ix.driveFileId]||"");
-        if(fileId) DriveApp.getFileById(fileId).setTrashed(true);
-        sh.deleteRow(i+1);
-        return {deleted:true};
-      }
-    }
-  } finally {
-    lock.releaseLock();
-  }
-  throw new Error("Materi tidak ditemukan.");
 }
 function readMaterials_() {
   const sh=sheet_("MATERIALS"),values=sh.getDataRange().getValues();

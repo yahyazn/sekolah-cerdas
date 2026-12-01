@@ -1,12 +1,13 @@
 /* SEKOLAH CERDAS — frontend tanpa login (via proxy Vercel /api/gas).
-   Materi bisa berupa file (Google Drive) atau tautan (video/game/link lain). */
+   Materi bisa berupa file (Google Drive) atau tautan (video/game/link lain).
+   Semua materi yang disimpan langsung tampil di perpustakaan digital. */
 const CONFIG = {
   MAX_FILE_BYTES: 3 * 1024 * 1024
 };
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
-const state = { publicMaterials: [], allMaterials: [] };
+const state = { publicMaterials: [] };
 
 function notify(message, ms=4200) {
   const n=$("#notice"); n.textContent=message; n.classList.add("show");
@@ -97,37 +98,6 @@ async function loadPublic(){
     console.error(e);
   }
 }
-async function loadAll(){
-  try{
-    const r=await send("manageList");
-    state.allMaterials=r.items||[];
-    $("#statTotal").textContent=state.allMaterials.length;
-    $("#statPublished").textContent=state.allMaterials.filter(x=>x.published).length;
-    const bytes=state.allMaterials.reduce((a,x)=>a+(Number(x.size)||0),0);
-    $("#statStorage").textContent=(bytes/1048576).toFixed(1)+" MB";
-    const rows=state.allMaterials.map(m=>`<tr>
-      <td>${escapeHtml(m.title)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.subject)}</td>
-      <td>${escapeHtml(m.kind)}</td><td>${m.published?"Publik":"Draft"}</td>
-      <td><button class="danger" data-delete="${escapeHtml(m.id)}">Hapus</button></td>
-    </tr>`).join("");
-    $("#myMaterials").innerHTML=rows
-      ?`<table><thead><tr><th>Judul</th><th>Kelas</th><th>Mapel</th><th>Jenis</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table>`
-      :"Belum ada materi yang diunggah.";
-    $("#myMaterials").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteMaterial(b.dataset.delete)));
-  }catch(e){
-    $("#myMaterials").textContent="Daftar materi belum dapat dimuat.";
-    notify(e.message);
-  }
-}
-async function deleteMaterial(id){
-  if(!confirm("Hapus materi ini dari katalog dan Google Drive sekolah? Tindakan ini tidak dapat dibatalkan."))return;
-  try{
-    await send("delete",{id});
-    notify("Materi berhasil dihapus.");
-    await loadAll();
-    await loadPublic();
-  }catch(e){notify(e.message);}
-}
 
 $("#searchInput").addEventListener("input",applyFilters);
 $("#filterClass").addEventListener("change",applyFilters);
@@ -160,7 +130,7 @@ $("#uploadForm").addEventListener("submit",async(e)=>{
   const payload={
     title:fd.get("title"),grade:fd.get("grade"),subject:fd.get("subject"),
     kind:fd.get("kind"),description:fd.get("description"),
-    published:fd.get("published")==="on",sourceType:mode
+    sourceType:mode
   };
   btn.disabled=true;
   try{
@@ -193,7 +163,6 @@ $("#uploadForm").addEventListener("submit",async(e)=>{
     notify("Berhasil disimpan: "+r.title);
     e.target.reset();
     syncFormMode();
-    await loadAll();
     await loadPublic();
   }catch(err){
     notify(err.message);status.textContent="Gagal menyimpan.";
@@ -206,4 +175,3 @@ $("#uploadForm").addEventListener("submit",async(e)=>{
 $("#year").textContent=new Date().getFullYear();
 syncFormMode();
 loadPublic();
-loadAll();

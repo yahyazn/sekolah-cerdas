@@ -14,7 +14,7 @@
 <header class="topbar">
   <a class="brand" href="#"><span class="brand-mark">SC</span><span>SEKOLAH <b>CERDAS</b><small>Portal Pembelajaran Digital</small></span></a>
   <nav><a href="#materi">Materi</a><a href="#cara">Panduan</a></nav>
-  <div id="accountArea"><a class="btn btn-primary" href="#pengelolaan">Kelola Materi</a></div>
+  <div id="accountArea"><a class="btn btn-primary" href="#unggah">Tambah Materi</a></div>
 </header>
 <main>
   <section class="hero">
@@ -49,9 +49,8 @@
     <div class="steps"><article><span>01</span><h3>Pilih kelas</h3><p>Temukan materi sesuai jenjang dan mata pelajaran.</p></article><article><span>02</span><h3>Buka materi</h3><p>Baca, unduh, atau tonton sumber belajar yang tersedia.</p></article><article><span>03</span><h3>Berlatih</h3><p>Gunakan LKPD dan evaluasi untuk memperkuat pemahaman.</p></article></div>
   </section>
 
-  <section id="teacherPanel" class="section teacher-panel">
-    <div class="section-heading" id="pengelolaan"><div><span class="eyebrow">AREA PENGELOLAAN PUBLIK</span><h2>Kelola materi</h2><p>Pengunjung dapat mengunggah dan menghapus materi tanpa akun.</p></div></div>
-    <div class="dashboard-stats"><div><strong id="statTotal">0</strong><span>Total materi</span></div><div><strong id="statPublished">0</strong><span>Dipublikasikan</span></div><div><strong id="statStorage">0 MB</strong><span>Akumulasi ukuran file</span></div></div>
+  <section id="unggah" class="section teacher-panel">
+    <div class="section-heading"><div><span class="eyebrow">TAMBAH MATERI</span><h2>Unggah atau tautkan materi</h2><p>Materi yang disimpan langsung tampil di perpustakaan digital.</p></div></div>
     <div class="upload-card">
       <div><h3>＋ Tambah materi baru</h3><p>Unggah file ke Google Drive sekolah (maks. 3 MB) atau tempel tautan video/game.</p></div>
       <form id="uploadForm">
@@ -69,11 +68,9 @@
           <label class="full" id="linkField" hidden>URL tautan (diawali http:// atau https://)<input name="link" type="url" placeholder="https://www.youtube.com/watch?v=... atau https://scratch.mit.edu/projects/..."></label>
           <label class="full" id="thumbField" hidden>URL thumbnail Game (opsional)<input name="thumbnailUrl" type="url" placeholder="https://contoh.com/gambar.jpg"></label>
         </div>
-        <label class="checkline"><input type="checkbox" name="published" checked> Publikasikan materi agar dapat dilihat siswa</label>
         <button class="btn btn-primary" id="uploadBtn" type="submit">Simpan materi</button><span id="uploadStatus" class="status" role="status"></span>
       </form>
     </div>
-    <div class="my-materials"><h3>Semua materi tersimpan</h3><div id="myMaterials" class="table-wrap">Memuat data…</div></div>
   </section>
 </main>
 <footer><div class="brand"><span class="brand-mark">SC</span><span>SEKOLAH <b>CERDAS</b><small>Portal Pembelajaran Digital</small></span></div><p>Media belajar digital sekolah dasar • Kelas 1–6</p><small>© <span id="year"></span> SEKOLAH CERDAS</small></footer>
