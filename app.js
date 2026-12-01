@@ -2,7 +2,7 @@
    Semua pengunjung dapat melihat, mengunggah, dan menghapus materi.
    Isi GAS_URL dengan URL Web App Apps Script yang berakhiran /exec. */
 const CONFIG = {
-  GAS_URL: "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE",
+  GAS_URL: "https://script.google.com/macros/s/AKfycbxlKsn0I0MSyvKp1IpJEnngFWc5KPVi7PWWQ594lxBADojMU1FQJZQH3audiiBZVMNpNg/exec",
   MAX_FILE_BYTES: 8 * 1024 * 1024
 };
 
