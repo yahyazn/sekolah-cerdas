@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Portal pembelajaran digital SEKOLAH CERDAS">
+  <title>SEKOLAH CERDAS | Portal Pembelajaran</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">SC</span><span>SEKOLAH <b>CERDAS</b><small>Portal Pembelajaran Digital</small></span></a>
+  <nav><a href="#materi">Materi</a><a href="#cara">Panduan</a></nav>
+  <div id="accountArea"><a class="btn btn-primary" href="#pengelolaan">Kelola Materi</a></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">BELAJAR • BERKARYA • BERTUMBUH</span>
+      <h1>Ruang belajar digital untuk <em>semua anak.</em></h1>
+      <p>Materi, lembar kerja, video, dan evaluasi pembelajaran kelas 1–6 dalam satu portal sekolah.</p>
+      <div class="hero-actions"><a class="btn btn-primary" href="#materi">Jelajahi Materi</a><a class="btn btn-light" href="#cara">Cara Menggunakan</a></div>
+      <div class="hero-note"><span class="dot"></span> Materi pembelajaran terkurasi oleh guru</div>
+    </div>
+    <div class="hero-art" aria-label="Ilustrasi buku dan alat belajar">
+      <div class="art-card card-one">📚<small>Materi</small></div><div class="art-card card-two">✏️<small>Latihan</small></div>
+      <div class="art-card card-three">🌱<small>Bertumbuh</small></div><div class="art-orbit">★</div>
+      <div class="art-caption">Belajar jadi<br><b>menyenangkan!</b></div>
+    </div>
+  </section>
+
+  <section class="quick-stats">
+    <div><strong>6</strong><span>Jenjang kelas</span></div><div><strong>5+</strong><span>Jenis sumber belajar</span></div><div><strong>1</strong><span>Portal sekolah</span></div>
+  </section>
+
+  <section id="materi" class="section">
+    <div class="section-heading"><div><span class="eyebrow">PERPUSTAKAAN DIGITAL</span><h2>Temukan bahan belajar</h2><p>Pilih kelas, mata pelajaran, atau cari judul materi.</p></div>
+      <div class="filter-row"><select id="filterClass"><option value="">Semua kelas</option><option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option><option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option></select><select id="filterSubject"><option value="">Semua mapel</option><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Bahasa Inggris</option><option>Seni Budaya</option><option>PJOK</option><option>Agama</option><option>Lainnya</option></select></div>
+    </div>
+    <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Cari materi, misalnya: pecahan, ekosistem, membaca..."></div>
+    <div id="materialsGrid" class="materials-grid"><div class="empty-state">Memuat materi pembelajaran…</div></div>
+  </section>
+
+  <section id="cara" class="section how-section">
+    <span class="eyebrow">MUDAH DIGUNAKAN</span><h2>Belajar dalam tiga langkah</h2>
+    <div class="steps"><article><span>01</span><h3>Pilih kelas</h3><p>Temukan materi sesuai jenjang dan mata pelajaran.</p></article><article><span>02</span><h3>Buka materi</h3><p>Baca, unduh, atau tonton sumber belajar yang tersedia.</p></article><article><span>03</span><h3>Berlatih</h3><p>Gunakan LKPD dan evaluasi untuk memperkuat pemahaman.</p></article></div>
+  </section>
+
+  <section id="teacherPanel" class="section teacher-panel">
+    <div class="section-heading" id="pengelolaan"><div><span class="eyebrow">AREA PENGELOLAAN PUBLIK</span><h2>Kelola materi</h2><p>Pengunjung dapat mengunggah dan menghapus materi tanpa akun.</p></div></div>
+    <div class="dashboard-stats"><div><strong id="statTotal">0</strong><span>Materi saya</span></div><div><strong id="statPublished">0</strong><span>Dipublikasikan</span></div><div><strong id="statStorage">0 MB</strong><span>Akumulasi ukuran file</span></div></div>
+    <div class="upload-card">
+      <div><h3>＋ Unggah materi baru</h3><p>File disimpan pada Google Drive sekolah. Maksimum 8 MB per file pada starter ini.</p></div>
+      <form id="uploadForm">
+        <div class="form-grid">
+          <label>Judul materi<input name="title" required maxlength="100" placeholder="Contoh: Mengenal Pecahan"></label>
+          <label>Kelas<select name="grade" required><option value="">Pilih kelas</option><option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option><option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option></select></label>
+          <label>Mata pelajaran<select name="subject" required><option value="">Pilih mapel</option><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Bahasa Inggris</option><option>Seni Budaya</option><option>PJOK</option><option>Agama</option><option>Lainnya</option></select></label>
+          <label>Jenis materi<select name="kind" required><option value="">Pilih jenis</option><option value="Modul">Modul</option><option value="LKPD">LKPD</option><option value="Presentasi">Presentasi</option><option value="Gambar">Gambar</option><option value="Video">Tautan/video</option><option value="Evaluasi">Evaluasi</option></select></label>
+          <label class="full">Deskripsi<textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi materi (opsional)"></textarea></label>
+          <label class="full">Pilih file (PDF, DOCX, PPTX, JPG, PNG)<input id="fileInput" name="file" type="file" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png" required></label>
+        </div>
+        <label class="checkline"><input type="checkbox" name="published" checked> Publikasikan materi agar dapat dilihat siswa</label>
+        <button class="btn btn-primary" id="uploadBtn" type="submit">Unggah materi</button><span id="uploadStatus" class="status" role="status"></span>
+      </form>
+    </div>
+    <div class="my-materials"><h3>Semua materi tersimpan</h3><div id="myMaterials" class="table-wrap">Memuat data…</div></div>
+  </section>
+</main>
+<footer><div class="brand"><span class="brand-mark">SC</span><span>SEKOLAH <b>CERDAS</b><small>Portal Pembelajaran Digital</small></span></div><p>Media belajar digital sekolah dasar • Kelas 1–6</p><small>© <span id="year"></span> SEKOLAH CERDAS</small></footer>
+
+<div id="notice" class="notice" role="status"></div>
+<div id="apiFrameHost" class="hidden"><iframe name="apiFrame" id="apiFrame" title="Pemroses permintaan"></iframe></div>
+<form id="apiForm" method="post" target="apiFrame" class="hidden">
+  <input name="action"><input name="payload">
+</form>
+<script src="/app.js"></script>
+</body></html>
