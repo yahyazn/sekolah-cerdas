@@ -51,20 +51,26 @@
 
   <section id="teacherPanel" class="section teacher-panel">
     <div class="section-heading" id="pengelolaan"><div><span class="eyebrow">AREA PENGELOLAAN PUBLIK</span><h2>Kelola materi</h2><p>Pengunjung dapat mengunggah dan menghapus materi tanpa akun.</p></div></div>
-    <div class="dashboard-stats"><div><strong id="statTotal">0</strong><span>Materi saya</span></div><div><strong id="statPublished">0</strong><span>Dipublikasikan</span></div><div><strong id="statStorage">0 MB</strong><span>Akumulasi ukuran file</span></div></div>
+    <div class="dashboard-stats"><div><strong id="statTotal">0</strong><span>Total materi</span></div><div><strong id="statPublished">0</strong><span>Dipublikasikan</span></div><div><strong id="statStorage">0 MB</strong><span>Akumulasi ukuran file</span></div></div>
     <div class="upload-card">
-      <div><h3>＋ Unggah materi baru</h3><p>File disimpan pada Google Drive sekolah. Maksimum 8 MB per file pada starter ini.</p></div>
+      <div><h3>＋ Tambah materi baru</h3><p>Unggah file ke Google Drive sekolah (maks. 3 MB) atau tempel tautan video/game.</p></div>
       <form id="uploadForm">
+        <div class="mode-toggle" role="radiogroup" aria-label="Sumber materi">
+          <label><input type="radio" name="sourceType" value="file" checked> Unggah file</label>
+          <label><input type="radio" name="sourceType" value="link"> Tempel tautan</label>
+        </div>
         <div class="form-grid">
           <label>Judul materi<input name="title" required maxlength="100" placeholder="Contoh: Mengenal Pecahan"></label>
           <label>Kelas<select name="grade" required><option value="">Pilih kelas</option><option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option><option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option></select></label>
           <label>Mata pelajaran<select name="subject" required><option value="">Pilih mapel</option><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Pendidikan Pancasila</option><option>Bahasa Inggris</option><option>Seni Budaya</option><option>PJOK</option><option>Agama</option><option>Lainnya</option></select></label>
-          <label>Jenis materi<select name="kind" required><option value="">Pilih jenis</option><option value="Modul">Modul</option><option value="LKPD">LKPD</option><option value="Presentasi">Presentasi</option><option value="Gambar">Gambar</option><option value="Video">Tautan/video</option><option value="Evaluasi">Evaluasi</option></select></label>
+          <label>Jenis materi<select name="kind" required><option value="">Pilih jenis</option><option value="Modul">Modul</option><option value="LKPD">LKPD</option><option value="Presentasi">Presentasi</option><option value="Gambar">Gambar</option><option value="Video">Video</option><option value="Game">Game</option><option value="Evaluasi">Evaluasi</option></select></label>
           <label class="full">Deskripsi<textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi materi (opsional)"></textarea></label>
-          <label class="full">Pilih file (PDF, DOCX, PPTX, JPG, PNG)<input id="fileInput" name="file" type="file" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png" required></label>
+          <label class="full" id="fileField">Pilih file (PDF, DOCX, PPTX, JPG, PNG, maks. 3 MB)<input id="fileInput" name="file" type="file" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png"></label>
+          <label class="full" id="linkField" hidden>URL tautan (diawali http:// atau https://)<input name="link" type="url" placeholder="https://www.youtube.com/watch?v=... atau https://scratch.mit.edu/projects/..."></label>
+          <label class="full" id="thumbField" hidden>URL thumbnail Game (opsional)<input name="thumbnailUrl" type="url" placeholder="https://contoh.com/gambar.jpg"></label>
         </div>
         <label class="checkline"><input type="checkbox" name="published" checked> Publikasikan materi agar dapat dilihat siswa</label>
-        <button class="btn btn-primary" id="uploadBtn" type="submit">Unggah materi</button><span id="uploadStatus" class="status" role="status"></span>
+        <button class="btn btn-primary" id="uploadBtn" type="submit">Simpan materi</button><span id="uploadStatus" class="status" role="status"></span>
       </form>
     </div>
     <div class="my-materials"><h3>Semua materi tersimpan</h3><div id="myMaterials" class="table-wrap">Memuat data…</div></div>
@@ -73,9 +79,5 @@
 <footer><div class="brand"><span class="brand-mark">SC</span><span>SEKOLAH <b>CERDAS</b><small>Portal Pembelajaran Digital</small></span></div><p>Media belajar digital sekolah dasar • Kelas 1–6</p><small>© <span id="year"></span> SEKOLAH CERDAS</small></footer>
 
 <div id="notice" class="notice" role="status"></div>
-<div id="apiFrameHost" class="hidden"><iframe name="apiFrame" id="apiFrame" title="Pemroses permintaan"></iframe></div>
-<form id="apiForm" method="post" target="apiFrame" class="hidden">
-  <input name="action"><input name="payload">
-</form>
 <script src="/app.js"></script>
 </body></html>

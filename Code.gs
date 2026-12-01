@@ -1,5 +1,5 @@
 /**
- * SEKOLAH CERDAS — Apps Script backend tanpa login.
+ * SEKOLAH CERDAS — Apps Script backend tanpa login (file + tautan).
  *
  * Semua pengunjung dapat melihat, mengunggah, dan menghapus materi.
  * Deploy sebagai Web App: Execute as ME, Who has access ANYONE.
@@ -7,14 +7,15 @@
  * Script Properties yang diperlukan:
  *   SPREADSHEET_ID = ID Google Sheets database
  *   DRIVE_FOLDER_ID = ID folder utama sekolah
- *   ALLOWED_ORIGINS = https://project.vercel.app,https://domain-sekolah.sch.id
+ *   ALLOWED_ORIGINS = https://project.vercel.app,https://domain-sekolah.sch.id (opsional)
+ *   API_SECRET = string rahasia yang sama dengan GAS_API_SECRET di Vercel (disarankan)
  *
  * PERINGATAN: endpoint upload dan delete bersifat publik. Siapa pun yang mengetahui
  * alamat website/API dapat mengunggah file dan menghapus materi. Jangan gunakan
  * untuk dokumen rahasia atau data pribadi. Cadangkan Drive dan Spreadsheet rutin.
  */
 const APP = {
-  MAX_BYTES: 8 * 1024 * 1024,
+  MAX_BYTES: 3 * 1024 * 1024,
   DAILY_UPLOAD_LIMIT: 30,
   ALLOWED_EXT: ["pdf","docx","pptx","jpg","jpeg","png"],
   MIME: {
@@ -25,17 +26,21 @@ const APP = {
   },
   GRADES: ["Kelas 1","Kelas 2","Kelas 3","Kelas 4","Kelas 5","Kelas 6"],
   SUBJECTS: ["Bahasa Indonesia","Matematika","IPAS","Pendidikan Pancasila","Bahasa Inggris","Seni Budaya","PJOK","Agama","Lainnya"],
-  KINDS: ["Modul","LKPD","Presentasi","Gambar","Video","Evaluasi"],
-  MATERIAL_HEADERS: ["id","title","grade","subject","kind","description","fileName","mimeType","size","driveFileId","url","ownerEmail","ownerName","published","createdAt","updatedAt"]
+  KINDS: ["Modul","LKPD","Presentasi","Gambar","Video","Game","Evaluasi"],
+  MATERIAL_HEADERS: ["id","title","grade","subject","kind","description","fileName","mimeType","size","driveFileId","url","ownerEmail","ownerName","published","createdAt","updatedAt","sourceType","thumbnailUrl"]
 };
 
 function doGet(e) {
-  return bridgeResponse_({ok:true,data:{message:"SEKOLAH CERDAS API aktif."},requestId:"health"});
+  const wantJson = String((e && e.parameter && e.parameter.mode) || "") === "json";
+  const obj = {ok:true,data:{message:"SEKOLAH CERDAS API aktif."},requestId:"health"};
+  return respond_(obj, wantJson);
 }
 
 function doPost(e) {
+  const wantJson = String((e && e.parameter && e.parameter.mode) || "") === "json";
   let requestId = "";
   try {
+    checkSecret_(e);
     const action = String((e.parameter && e.parameter.action) || "");
     let payload = {};
     try { payload = JSON.parse((e.parameter && e.parameter.payload) || "{}"); }
@@ -48,21 +53,37 @@ function doPost(e) {
     else if (action === "upload") result = uploadMaterial_(payload);
     else if (action === "delete") result = deleteMaterial_(String(payload.id || ""));
     else throw new Error("Aksi tidak dikenal.");
-    return bridgeResponse_({ok:true,data:result,requestId:requestId});
+    return respond_({ok:true,data:result,requestId:requestId}, wantJson);
   } catch (err) {
-    return bridgeResponse_({ok:false,error:safeError_(err),requestId:requestId});
+    return respond_({ok:false,error:safeError_(err),requestId:requestId}, wantJson);
   }
 }
 
-/** HtmlService iframe bridge with request correlation. */
+/** Balas sebagai JSON (untuk proxy) atau HTML bridge (kompatibilitas lama). */
+function respond_(obj, json) {
+  return json ? jsonOutput_(obj) : bridgeResponse_(obj);
+}
+function jsonOutput_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Jika Script Property API_SECRET diisi, pemanggil wajib menyertakan secret yang sama. */
+function checkSecret_(e) {
+  const secret = PropertiesService.getScriptProperties().getProperty("API_SECRET");
+  if (secret && String((e.parameter && e.parameter.secret) || "") !== secret) {
+    throw new Error("Akses ditolak.");
+  }
+}
+
+/** HtmlService iframe bridge with request correlation (legacy). */
 function bridgeResponse_(obj) {
   const safe = JSON.stringify(obj).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
-  const html = '<!doctype html><html><body><script>parent.postMessage('+safe+',"*");</script></body></html>';
+  const html = '<!doctype html><html><body><script>window.top.postMessage('+safe+',"*");</script></body></html>';
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /**
- * Convenience allowlist check only. The origin value comes from the browser and
+ * Convenience allowlist check only. The origin value comes from the client and
  * is NOT authentication; public upload/delete remain open by design.
  */
 function validateOrigin_(origin) {
@@ -74,20 +95,39 @@ function validateOrigin_(origin) {
 }
 
 function uploadMaterial_(p) {
-  const title=cleanText_(p.title,100,"Judul");
-  const grade=String(p.grade||"");
-  const subject=String(p.subject||"");
-  const kind=String(p.kind||"");
-  const description=cleanText_(p.description||"",500,"Deskripsi",true);
-  if (APP.GRADES.indexOf(grade)<0) throw new Error("Kelas tidak valid.");
-  if (APP.SUBJECTS.indexOf(subject)<0) throw new Error("Mata pelajaran tidak valid.");
-  if (APP.KINDS.indexOf(kind)<0) throw new Error("Jenis materi tidak valid.");
+  const sourceType = String(p.sourceType || "file").toLowerCase() === "link" ? "link" : "file";
+  const m = {
+    title: cleanText_(p.title,100,"Judul"),
+    grade: String(p.grade||""),
+    subject: String(p.subject||""),
+    kind: String(p.kind||""),
+    description: cleanText_(p.description||"",500,"Deskripsi",true)
+  };
+  if (APP.GRADES.indexOf(m.grade)<0) throw new Error("Kelas tidak valid.");
+  if (APP.SUBJECTS.indexOf(m.subject)<0) throw new Error("Mata pelajaran tidak valid.");
+  if (APP.KINDS.indexOf(m.kind)<0) throw new Error("Jenis materi tidak valid.");
+  if (sourceType === "link") return uploadLink_(p, m);
+  return uploadFile_(p, m);
+}
 
+/** Materi berupa tautan (video/game/link lain): tanpa file Drive. */
+function uploadLink_(p, m) {
+  const link = safeLink_(p.link);
+  const thumbnailUrl = m.kind === "Game" ? optionalLink_(p.thumbnailUrl) : "";
+  enforceDailyUploadLimit_();
+  const id = Utilities.getUuid();
+  const published = Boolean(p.published);
+  materialSheet_().appendRow([id,m.title,m.grade,m.subject,m.kind,m.description,"","",0,"",link,"public","Pengunjung",published,new Date(),new Date(),"link",thumbnailUrl]);
+  return {id:id,title:m.title,url:link,published:published,sourceType:"link"};
+}
+
+/** Materi berupa file yang diunggah ke Google Drive. */
+function uploadFile_(p, m) {
   const fileName=safeFileName_(p.fileName);
   const ext=fileName.split(".").pop().toLowerCase();
   if (APP.ALLOWED_EXT.indexOf(ext)<0) throw new Error("Ekstensi file tidak diizinkan.");
   const size=Number(p.size);
-  if (!Number.isFinite(size)||size<=0||size>APP.MAX_BYTES) throw new Error("Ukuran file harus 1 byte hingga 8 MB.");
+  if (!Number.isFinite(size)||size<=0||size>APP.MAX_BYTES) throw new Error("Ukuran file harus 1 byte hingga 3 MB.");
   const base64=String(p.base64||"");
   if (!base64 || base64.length>Math.ceil(APP.MAX_BYTES*4/3)+100) throw new Error("Data file tidak valid atau terlalu besar.");
   const bytes=Utilities.base64Decode(base64);
@@ -103,14 +143,12 @@ function uploadMaterial_(p) {
   try {
     if (published) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     // Owner fields are retained for compatibility with the existing MATERIALS sheet.
-    const row=[id,title,grade,subject,kind,description,fileName,mime,size,file.getId(),file.getUrl(),
-      "public","Pengunjung",published,new Date(),new Date()];
-    sheet_("MATERIALS").appendRow(row);
+    materialSheet_().appendRow([id,m.title,m.grade,m.subject,m.kind,m.description,fileName,mime,size,file.getId(),file.getUrl(),"public","Pengunjung",published,new Date(),new Date(),"file",""]);
   } catch(err) {
     file.setTrashed(true);
     throw new Error("Penyimpanan/publikasi gagal; file dibatalkan. Periksa izin berbagi Drive sekolah. "+err.message);
   }
-  return {id:id,title:title,url:file.getUrl(),published:published};
+  return {id:id,title:m.title,url:file.getUrl(),published:published,sourceType:"file"};
 }
 
 /** Maximum 30 uploads per Jakarta calendar day; configurable via DAILY_UPLOAD_LIMIT. */
@@ -137,7 +175,7 @@ function listPublic_() {
 function listAllForManagement_() {
   return readMaterials_().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(x=>({
     id:x.id,title:x.title,grade:x.grade,subject:x.subject,kind:x.kind,description:x.description,
-    size:x.size,published:x.published,createdAt:x.createdAt
+    size:x.size,published:x.published,createdAt:x.createdAt,sourceType:x.sourceType
   }));
 }
 function deleteMaterial_(id) {
@@ -172,11 +210,13 @@ function readMaterials_() {
     mimeType:String(r[ix.mimeType]||""),size:Number(r[ix.size]||0),driveFileId:String(r[ix.driveFileId]||""),
     url:String(r[ix.url]||""),ownerEmail:String(r[ix.ownerEmail]||"").toLowerCase(),
     ownerName:String(r[ix.ownerName]||""),published:r[ix.published]===true||String(r[ix.published]).toLowerCase()==="true",
-    createdAt:r[ix.createdAt]||"",updatedAt:r[ix.updatedAt]||""
+    createdAt:r[ix.createdAt]||"",updatedAt:r[ix.updatedAt]||"",
+    sourceType:String(r[ix.sourceType]||"file")==="link"?"link":"file",
+    thumbnailUrl:String(r[ix.thumbnailUrl]||"")
   }));
 }
 function publicMaterial_(x) {
-  return {id:x.id,title:x.title,grade:x.grade,subject:x.subject,kind:x.kind,description:x.description,url:x.url};
+  return {id:x.id,title:x.title,grade:x.grade,subject:x.subject,kind:x.kind,description:x.description,url:x.url,sourceType:x.sourceType,thumbnailUrl:x.thumbnailUrl};
 }
 function cleanText_(v,max,label,optional) {
   const s=String(v||"").replace(/[<>]/g,"").trim();
@@ -188,6 +228,20 @@ function safeFileName_(v) {
   const name=String(v||"").replace(/[\\/:*?"<>|#%{}~]/g,"_").trim();
   if(!name||name.length>150)throw new Error("Nama file tidak valid.");
   return name;
+}
+function safeLink_(v) {
+  const s=String(v||"").trim();
+  if(!s)throw new Error("URL tautan wajib diisi.");
+  if(s.length>500)throw new Error("URL tautan terlalu panjang.");
+  if(!/^https?:\/\/[^\s]+$/i.test(s))throw new Error("URL tautan harus diawali http:// atau https://");
+  return s;
+}
+function optionalLink_(v) {
+  const s=String(v||"").trim();
+  if(!s)return "";
+  if(s.length>500)throw new Error("URL thumbnail terlalu panjang.");
+  if(!/^https?:\/\/[^\s]+$/i.test(s))throw new Error("URL thumbnail harus diawali http:// atau https://");
+  return s;
 }
 function safeError_(err) {
   const msg=String(err&&err.message||err||"Terjadi kesalahan.");
@@ -205,6 +259,11 @@ function sheet_(name) {
   if(!sh)throw new Error("Sheet "+name+" belum dibuat. Jalankan setupSchoolSystem().");
   return sh;
 }
+/** Buka sheet MATERIALS sekaligus pastikan semua kolom terbaru tersedia. */
+function materialSheet_() {
+  const ss=SpreadsheetApp.openById(requiredProp_("SPREADSHEET_ID"));
+  return ensureSheet_(ss,"MATERIALS",APP.MATERIAL_HEADERS);
+}
 function headerIndex_(headers) {
   const out={};headers.forEach((h,i)=>out[String(h)]=i);
   return out;
@@ -216,11 +275,24 @@ function setupSchoolSystem() {
   const ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"));
   ensureSheet_(ss,"MATERIALS",APP.MATERIAL_HEADERS);
   SpreadsheetApp.flush();
-  Logger.log("SEKOLAH CERDAS tanpa login siap. Sheet MATERIALS tersedia.");
+  Logger.log("SEKOLAH CERDAS siap. Sheet MATERIALS (file + tautan) tersedia.");
 }
 function ensureSheet_(ss,name,headers) {
   let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);
-  if(sh.getLastRow()===0)sh.getRange(1,1,1,headers.length).setValues([headers]);
-  sh.setFrozenRows(1);sh.getRange(1,1,1,headers.length).setFontWeight("bold");
+  if(sh.getLastRow()===0){
+    if(sh.getMaxColumns()<headers.length)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length-sh.getMaxColumns());
+    sh.getRange(1,1,1,headers.length).setValues([headers]);
+  } else {
+    const lastCol=sh.getLastColumn();
+    const existing=lastCol?sh.getRange(1,1,1,lastCol).getValues()[0].map(String):[];
+    const have={};existing.forEach(h=>have[h]=true);
+    const missing=headers.filter(h=>!have[h]);
+    if(missing.length){
+      const targetCol=existing.length+missing.length;
+      if(sh.getMaxColumns()<targetCol)sh.insertColumnsAfter(sh.getMaxColumns(),targetCol-sh.getMaxColumns());
+      sh.getRange(1,existing.length+1,1,missing.length).setValues([missing]);
+    }
+  }
+  sh.setFrozenRows(1);sh.getRange(1,1,1,Math.max(headers.length,sh.getLastColumn())).setFontWeight("bold");
   return sh;
 }
